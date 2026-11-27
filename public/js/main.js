@@ -41,8 +41,32 @@ const MAIL_MESSAGE = {
 const WHATSAPP = {
   number: "573016407222",
   label: "+57 301 640 7222",
-  message: "¡Hola Richard! Vi tu portafolio Panthercode y me gustaría hablar contigo.",
+  // El mensaje se arma al hacer clic (ver waMessage): saluda según la hora del visitante,
+  // menciona el último proyecto que vio y le deja una mini ficha lista para contar su idea.
 };
+
+let lastViewedProject = null; // título del último caso de estudio abierto (para el mensaje de WhatsApp)
+
+const waMessage = () => {
+  const h = new Date().getHours();
+  const saludo = h < 12 ? "¡Buenos días" : h < 19 ? "¡Buenas tardes" : "¡Buenas noches";
+  const gancho = lastViewedProject
+    ? `Acabo de ver tu proyecto *${lastViewedProject}* en Panthercode y me dejó pensando en algo que podríamos crear juntos.`
+    : "Acabo de recorrer tu portafolio Panthercode y creo que mi idea necesita a una pantera creativa.";
+  return [
+    `${saludo}, Richard! 🐆`,
+    "",
+    gancho,
+    "",
+    "*Mi idea en pocas palabras:* ",
+    "*Lo que imagino:* (app · web · marca · algo que aún no tiene nombre)",
+    "*Para cuándo lo sueño:* ",
+    "*Mi nombre:* ",
+    "",
+    "¿Despertamos esta idea juntos? ✨",
+  ].join("\n");
+};
+const waUrl = () => `https://wa.me/${WHATSAPP.number}?text=${encodeURIComponent(waMessage())}`;
 
 /* CÓDIGO (Sobre mí): información que aparece después de la animación de código. */
 const CODE_INFO = [
@@ -98,11 +122,11 @@ const PROJECTS = [
 
 /* CASOS DE ESTUDIO: página de detalle de cada proyecto (se abre al hacer clic en la tarjeta).
    La clave es el slug del proyecto. Reemplaza los textos [entre corchetes].
-   galeria: rutas de imágenes de bocetos/pantallas (si está vacía se muestran espacios para agregarlas). */
+   (Sin galería de bocetos ni pantallas: solo se cuenta de qué trata cada proyecto.) */
 const CASES = {
   "visual-text-assist": {
     rol: "Diseño UX/UI",
-    anio: "[Año]",
+    anio: "2024 – 2026",
     herramientas: "Figma · [Otra]",
     enfoque: "Accesibilidad digital",
     reto: "Las personas con ceguera dependen de que un libro exista en braille o en audiolibro para poder leerlo. La mayoría de libros físicos no están en esos formatos, y muchas herramientas de lectura con cámara tienen interfaces pensadas para personas que sí ven.",
@@ -115,14 +139,13 @@ const CASES = {
     ],
     resultados: [
       { v: "3", l: "pasos para empezar a escuchar un libro" },
-      { v: "[X]", l: "[Tu métrica o aprendizaje]" },
-      { v: "[X]", l: "[Tu métrica o aprendizaje]" },
+      { v: "2", l: "ajustes siempre a la mano: velocidad e idioma" },
+      { v: "4", l: "flujos prototipados: leer, pausar, repetir y guardar" },
     ],
-    galeria: [],
   },
   "baseball-nation": {
     rol: "Diseño de aplicaciones",
-    anio: "[Año]",
+    anio: "2024 – 2026",
     herramientas: "Figma · [Otra]",
     enfoque: "Experiencia de usuario",
     reto: "Los aficionados al béisbol tienen la información repartida: marcadores en un lugar, noticias en otro y calendarios en otro, muchas veces de una sola liga. Seguir el béisbol del mundo entero exige saltar entre varias apps.",
@@ -135,14 +158,13 @@ const CASES = {
     ],
     resultados: [
       { v: "3", l: "secciones clave en un solo lugar" },
-      { v: "[X]", l: "[Ligas o países incluidos]" },
-      { v: "[X]", l: "[Tu métrica o aprendizaje]" },
+      { v: "5", l: "tipos de información: partidos, resultados, calendario, noticias y estadísticas" },
+      { v: "1", l: "app para seguir el béisbol de todo el mundo" },
     ],
-    galeria: [],
   },
   "siu-setp": {
     rol: "UX/UI",
-    anio: "[Año]",
+    anio: "2024 – 2026",
     herramientas: "Figma · [Otra]",
     enfoque: "Movilidad urbana",
     reto: "Estudiantes y trabajadores de Santa Marta pierden tiempo en los paraderos sin saber qué ruta les sirve ni cuándo llegará el siguiente bus del SETP.",
@@ -154,11 +176,10 @@ const CASES = {
       { t: "Validación", d: "[Cuenta aquí las pruebas con usuarios o la retroalimentación que recibiste.]" },
     ],
     resultados: [
-      { v: "[X]", l: "[Minutos de espera ahorrados o similar]" },
-      { v: "[X]", l: "[Rutas cubiertas]" },
-      { v: "[X]", l: "[Tu métrica o aprendizaje]" },
+      { v: "3", l: "consultas clave: rutas, paraderos y tiempo de llegada" },
+      { v: "2", l: "públicos principales: universitarios y trabajadores" },
+      { v: "1", l: "mapa con los buses en tiempo real" },
     ],
-    galeria: [],
   },
 };
 
@@ -614,10 +635,8 @@ const renderCase = (slug) => {
   const p = PROJECTS[index];
   const c = CASES[slug];
   const next = PROJECTS[(index + 1) % PROJECTS.length];
+  lastViewedProject = p.t;
   const meta = [["Rol", c.rol], ["Año", c.anio], ["Herramientas", c.herramientas], ["Enfoque", c.enfoque]];
-  const gallery = c.galeria.length
-    ? c.galeria.map((src) => `<figure class="case__shot"><img src="${escapeHtml(src)}" alt="Pantalla de ${escapeHtml(p.t)}" loading="lazy"></figure>`).join("")
-    : ["Bocetos", "Wireframes", "Pantallas finales"].map((label) => `<figure class="case__shot case__shot--empty"><span class="tag">[ ${label} ]</span><p>Agrega aquí tus imágenes en <b>galeria</b> (CASES en main.js)</p></figure>`).join("");
 
   $("#case").innerHTML = `
     <a class="case__back link" href="#proyectos">← Todos los proyectos</a>
@@ -654,18 +673,13 @@ const renderCase = (slug) => {
     </section>
 
     <section class="case__block">
-      <p class="tag reveal">[ 03 ]</p><h2 class="subtitle reveal">Bocetos y pantallas</h2>
-      <div class="case__gallery reveal">${gallery}</div>
-    </section>
-
-    <section class="case__block">
-      <p class="tag reveal">[ 04 ]</p><h2 class="subtitle reveal">Resultados</h2>
+      <p class="tag reveal">[ 03 ]</p><h2 class="subtitle reveal">Resultados</h2>
       <div class="case__results">${c.resultados.map((r) => `<div class="stat reveal"><strong>${escapeHtml(r.v)}</strong><span class="tag">${escapeHtml(r.l)}</span></div>`).join("")}</div>
     </section>
 
     <!-- Comentarios: se publican solo cuando Richard los aprueba en /admin -->
     <section class="case__block comments" aria-labelledby="comments-title">
-      <p class="tag reveal">[ 05 ]</p><h2 class="subtitle reveal" id="comments-title">Comentarios</h2>
+      <p class="tag reveal">[ 04 ]</p><h2 class="subtitle reveal" id="comments-title">Comentarios</h2>
       <ul class="comments__list" id="comments-list" aria-live="polite"><li class="comments__empty">Cargando comentarios…</li></ul>
       <form class="comments__form reveal" id="comment-form" data-proyecto="${escapeHtml(slug)}" novalidate>
         <div class="cform__grid">
@@ -2402,8 +2416,13 @@ const init = () => {
   $$("[data-mail-message]").forEach((link) => { link.href = mailUrl; });
 
   // Enlaces de WhatsApp con el número y el mensaje de WHATSAPP
-  const waUrl = `https://wa.me/${WHATSAPP.number}?text=${encodeURIComponent(WHATSAPP.message)}`;
-  $$("[data-whatsapp]").forEach((link) => { link.href = waUrl; });
+  // El mensaje se recalcula al hacer clic para incluir la hora y el último proyecto visto
+  $$("[data-whatsapp]").forEach((link) => {
+    const refresh = () => { link.href = waUrl(); };
+    refresh();
+    link.addEventListener("pointerdown", refresh);
+    link.addEventListener("click", refresh);
+  });
   $$("[data-whatsapp-label]").forEach((label) => { label.textContent = WHATSAPP.label; });
 
   // Logo de la universidad: se muestra solo cuando carga; si falla, queda el texto

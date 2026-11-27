@@ -13,7 +13,7 @@
   <!-- Interruptor de animaciones: false = el portafolio SIEMPRE muestra intro, efectos y 3D.
        true = respeta la opción "reducir animaciones" del sistema operativo del visitante. -->
   <script>window.PC_REDUCE_MOTION = false;</script>
-  <link rel="stylesheet" href="css/style.css?v=20261021180931">
+  <link rel="stylesheet" href="css/style.css?v=20261126180000">
   <link rel="stylesheet" href="css/intro.css?v=20261021180931">
   <link rel="stylesheet" href="css/social.css?v=20261022170013">
 </head>
@@ -70,6 +70,13 @@
     <p class="sr-only">Disponible para prácticas y colaboraciones. Diseño digital. Santa Marta, Colombia. Universidad Sergio Arboleda. richardandreslam@gmail.com</p>
   </div>
   <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+  <!-- Música ambiental de misterio (js/ambient.js) -->
+  <button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="Activar música">
+    <span class="sound-btn__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="sound-btn__label">Sonido</span>
+    <span class="sound-btn__hint">Toca la pantalla para escuchar</span>
+  </button>
 
   <!-- ============ HEADER ============ -->
   <header class="header" id="header">
@@ -416,6 +423,7 @@
 
   <script src="js/intro.js?v=20261021180931"></script>
   <script src="js/wordmark3d.js?v=20261021180931"></script>
-  <script src="js/main.js?v=20261022170013"></script>
+  <script src="js/main.js?v=20261126180000"></script>
+  <script src="js/ambient.js?v=20261126180000"></script>
 </body>
 </html>
